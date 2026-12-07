@@ -406,6 +406,8 @@ async function renderPromoBanner() {
 // Uses the same /api/lobby + select-cartela endpoints as the bingo room.
 // ---------------------------------------------------------------------
 let quickPickBusy = false;
+const quickPickQueue = [];
+const quickPending = new Set();
 const MAX_CARTELAS = 4;               // a player holds 1-4 cartelas per round
 let quickRoomId = null;
 let quickPreviewNo = null;              // cartela whose card is shown above the list
@@ -418,29 +420,49 @@ function secondsLeft(room) {
 }
 
 /** Tap = reserved. No "Reserve" step: the cartela is taken straight away and its card is shown as a preview. */
-async function reserveQuickCartela(room, n) {
-  if (quickPickBusy) return;
+function reserveQuickCartela(room, n) {
   const existing = quickCards.get(n);
   if (existing) { openQuickSheet(room, existing); return; }
+  if (quickPending.has(n)) return;
+  const maxCards = Math.max(1, Math.min(Number(room.cards_per_player) || MAX_CARTELAS, MAX_CARTELAS));
+  if (quickCards.size + quickPending.size >= maxCards) return;
+
+  quickPending.add(n);
+  const button = document.querySelector(`#cartela-quick-picker [data-cartela-number="${n}"]`);
+  if (button) {
+    button.disabled = true;
+    button.classList.add("pending");
+    button.setAttribute("aria-label", `Cartela ${n}, reservation pending`);
+  }
+  quickPickQueue.push({ room, cartelaNumber: n });
+  void processQuickPickQueue();
+}
+
+async function processQuickPickQueue() {
+  if (quickPickBusy) return;
   quickPickBusy = true;
-  document.querySelectorAll("#cartela-quick-picker button").forEach((b) => { b.disabled = true; });
-  let card = null;
+  let latestSelection = null;
   let balanceShort = false;
-  try {
-    const res = await api(`/api/session/${room.id}/select-cartela`, {
-      method: "POST",
-      body: JSON.stringify({ player_id: state.playerId, cartela_number: n }),
-    });
-    card = res.card;
-    quickCards.set(n, card);
-  } catch (e) {
-    toast(e.message || "Could not reserve the cartela.", "error");
-    balanceShort = e.status === 402;
+  while (quickPickQueue.length) {
+    const { room, cartelaNumber } = quickPickQueue.shift();
+    try {
+      const res = await api(`/api/session/${room.id}/select-cartela`, {
+        method: "POST",
+        body: JSON.stringify({ player_id: state.playerId, cartela_number: cartelaNumber }),
+      });
+      if (quickRoomId === room.id) quickCards.set(cartelaNumber, res.card);
+      latestSelection = { room, card: res.card };
+    } catch (e) {
+      toast(e.message || "Could not reserve the cartela.", "error");
+      balanceShort = balanceShort || e.status === 402;
+    } finally {
+      quickPending.delete(cartelaNumber);
+    }
   }
   quickPickBusy = false;
   if (balanceShort) { setHubTab("deposit"); openDepositModal(); }
   await renderCartelaPicker();
-  if (card) openQuickSheet(room, card);
+  if (latestSelection) openQuickSheet(latestSelection.room, latestSelection.card);
 }
 
 const QP_LETTERS = ["B", "I", "N", "G", "O"];
@@ -673,10 +695,10 @@ async function renderCartelaPicker() {
     info.append(title, sub);
 
     const free = [];
-    for (let n = min; n <= max; n++) if (!taken.has(n)) free.push(n);
+    for (let n = min; n <= max; n++) if (!taken.has(n) && !quickPending.has(n)) free.push(n);
     const random = document.createElement("button");
     random.type = "button"; random.className = "qp-random"; random.textContent = "Pick for me";
-    random.disabled = !open || remaining === 0 || free.length === 0;
+    random.disabled = !open || remaining <= quickPending.size || free.length === 0;
     random.addEventListener("click", () => {
       if (!free.length || remaining === 0) return;
       reserveQuickCartela(room, free[Math.floor(Math.random() * free.length)]);
@@ -702,13 +724,19 @@ async function renderCartelaPicker() {
     for (let n = min; n <= max; n++) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "qp-chip"; b.textContent = n;
+      b.dataset.cartelaNumber = String(n);
       b.setAttribute("aria-label", `Cartela ${n}`);
-      if (mine.includes(n)) {
+      if (quickPending.has(n)) {
+        b.disabled = true;
+        b.classList.add("pending");
+        b.setAttribute("aria-label", `Cartela ${n}, reservation pending`);
+      }
+      else if (mine.includes(n)) {
         b.classList.add("mine"); if (n === quickPreviewNo) b.classList.add("previewing"); b.setAttribute("aria-label", `Cartela ${n}, yours - tap to preview`);
         b.addEventListener("click", () => reserveQuickCartela(room, n));
       }
       else if (taken.has(n)) { b.disabled = true; b.classList.add("taken"); b.setAttribute("aria-label", `Cartela ${n}, taken`); }
-      else if (!open || remaining === 0) b.disabled = true;   // closed lobby / limit reached
+      else if (!open || remaining <= quickPending.size) b.disabled = true;   // closed lobby / limit reached
       else b.addEventListener("click", () => reserveQuickCartela(room, n));
       grid.appendChild(b);
     }
@@ -1600,7 +1628,7 @@ async function openReferralModal() {
     shareBtn.textContent = "📤 Share via Telegram";
     shareBtn.addEventListener("click", () => {
       const freeCredit = ref.free_credit_amount || 50;
-      const shareText = `🎮 Join me on Melbete Games! 🎪\n\nI'm playing Melbete Bingo, the ultimate live 75-ball bingo game! Play with real people, win awesome payouts, and claim your ${freeCredit} ETB FREE welcome credit immediately! 💰\n\n👇 TAP HERE TO PLAY NOW AND CLAIM YOUR FREE CREDIT! 👇`;
+      const shareText = `🎮 Join me on Eskibet! 🎪\n\nI'm playing Eskibet Bingo, the ultimate live 75-ball bingo game! Play with real people, win awesome payouts, and claim your ${freeCredit} ETB FREE welcome credit immediately! 💰\n\n👇 TAP HERE TO PLAY NOW AND CLAIM YOUR FREE CREDIT! 👇`;
       const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(ref.referral_link)}&text=${encodeURIComponent(shareText)}`;
       if (tg?.openTelegramLink) {
         tg.openTelegramLink(shareUrl);
@@ -1863,6 +1891,7 @@ async function main() {
     document.getElementById("hub-tabbar")?.classList.remove("hidden");
     document.getElementById("cashback-fab")?.classList.remove("hidden");
     document.getElementById("support-btn")?.classList.remove("hidden");
+    showView("game-select-view");
     await refreshWallet();
     try {
       const limits = await api(`/api/wallet/${state.playerId}/limits`);
@@ -1870,7 +1899,6 @@ async function main() {
     } catch (e) {
       state.supportContact = "@melbete_support_1";
     }
-    showView("game-select-view");
     await openFromHash();
     renderPromoBanner();
     renderCartelaPicker();

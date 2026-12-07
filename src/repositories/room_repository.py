@@ -88,11 +88,14 @@ class RoomRepository(BaseRepository):
         """Cross-worker mutex for state transitions and drawing a ball."""
         pool = await self._pool()
         async with pool.acquire() as conn:
-            await conn.execute("SELECT pg_advisory_lock(hashtext($1))", f"bingo-room:{room_id}")
-            try:
+            # Keep the lock inside a transaction: Supabase's transaction-mode
+            # pooler does not preserve session-level advisory locks between queries.
+            async with conn.transaction():
+                await conn.execute(
+                    "SELECT pg_advisory_xact_lock(hashtext($1))",
+                    f"bingo-room:{room_id}",
+                )
                 yield
-            finally:
-                await conn.execute("SELECT pg_advisory_unlock(hashtext($1))", f"bingo-room:{room_id}")
 
     async def running_for_player(self, player_id: str) -> Optional[GameRoom]:
         row = await self._fetchrow(

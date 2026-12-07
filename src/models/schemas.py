@@ -208,7 +208,7 @@ class Transaction(BaseModel):
 
     id: str = Field(default_factory=new_id)
     player_id: str
-    type: str  # top_up_pending | top_up_approved | top_up_rejected | free_credit |
+    type: str  # top_up_pending | top_up_approved | top_up_rejected | free_credit | demo_credit |
     # game_stake | win_payout | stake_refund | admin_adjustment | withdrawal_pending |
     # withdrawal_approved | withdrawal_rejected
     amount: int  # positive = credit, negative = debit

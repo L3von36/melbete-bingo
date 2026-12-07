@@ -64,7 +64,7 @@
     if (!ov) {
       ov = el("div", "cx-maint"); ov.id = "cx-maint"; ov.setAttribute("role", "alertdialog"); ov.setAttribute("aria-live", "assertive");
       const card = el("div", "cx-maint-card");
-      const logo = el("img", "cx-maint-logo"); logo.src = "/static/img/melbete-bingo-logo.png"; logo.alt = "Melbete Bingo";
+      const logo = el("img", "cx-maint-logo"); logo.src = "/static/img/eskibet-mark.svg"; logo.alt = "Eskibet";
       card.append(logo, el("h2", "", "Maintenance"), el("p", "cx-maint-msg"), el("p", "cx-maint-eta"));
       ov.append(card); document.body.append(ov);
     }

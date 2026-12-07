@@ -81,7 +81,7 @@ TEMPLATES: dict[str, tuple[str, Callable[[dict], str], Callable[[dict], str]]] =
         lambda d: f"You did not withdraw on {d.get('day')}, so {_etb(d.get('amount'))} was added to your bonus balance (playable, not withdrawable).",
     ),
     "agent_application_approved": (
-        "🎉", lambda d: "You are now a Melbete agent",
+        "🎉", lambda d: "You are now an Eskibet agent",
         lambda d: f"Your agent request was approved. Open the Agent portal from your profile to start. Your commission is {d.get('percent')}%.",
     ),
     "agent_application_rejected": (
@@ -94,7 +94,7 @@ TEMPLATES: dict[str, tuple[str, Callable[[dict], str], Callable[[dict], str]]] =
     ),
     "referral_reward": (
         "🤝", lambda d: "Referral reward",
-        lambda d: f"{_etb(d.get('amount'))} bonus - someone you invited joined Melbete Bingo.",
+        lambda d: f"{_etb(d.get('amount'))} bonus - someone you invited joined Eskibet Bingo.",
     ),
     "streak_reward": (
         "🔥", lambda d: f"{d.get('days')}-day streak reward!",
@@ -126,7 +126,7 @@ TEMPLATES: dict[str, tuple[str, Callable[[dict], str], Callable[[dict], str]]] =
 
 # Promotional types: skipped entirely for players who opted out, and they carry the /mute hint.
 PROMO_TYPES = {"room_filling", "winback_bonus", "streak_at_risk", "low_balance"}
-# Types whose Telegram message gets an "Open Melbete Bingo" button.
+# Types whose Telegram message gets an "Open Eskibet" button.
 OPEN_APP_TYPES = PROMO_TYPES | {"streak_reward"}
 
 
@@ -168,7 +168,7 @@ class PlayerNotifier:
         markup = None
         base = (settings.public_base_url or "").rstrip("/")
         if open_app and base:
-            markup = InlineKeyboardMarkup([[InlineKeyboardButton("🎮 Open Melbete Bingo", web_app=WebAppInfo(url=f"{base}/app"))]])
+            markup = InlineKeyboardMarkup([[InlineKeyboardButton("🎮 Open Eskibet", web_app=WebAppInfo(url=f"{base}/app"))]])
         try:
             await bot.send_message(chat_id=chat_id, text=text, reply_markup=markup)
             return "sent"

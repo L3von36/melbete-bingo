@@ -125,6 +125,29 @@ async def test_deposit_does_not_increase_won_balance(wallets):
 
 
 @pytest.mark.asyncio
+async def test_demo_credit_is_bonus_only_and_audited(wallets):
+    txn = await wallets.grant_demo_credit("player-1")
+
+    wallet = await wallets.get_or_create_wallet("player-1")
+    assert (wallet.balance, wallet.won_balance, wallet.bonus_balance, wallet.lifetime_deposited) == (0, 0, 1000, 0)
+    assert txn.type == "demo_credit"
+    assert txn.amount == 1000
+    assert "not withdrawable" in txn.note
+
+
+@pytest.mark.asyncio
+async def test_custom_demo_credit_amount_stays_non_withdrawable(wallets):
+    txn = await wallets.grant_demo_credit("player-1", amount=2750)
+
+    wallet = await wallets.get_or_create_wallet("player-1")
+    assert (wallet.balance, wallet.won_balance, wallet.bonus_balance, wallet.lifetime_deposited) == (0, 0, 2750, 0)
+    assert txn.amount == 2750
+
+    with pytest.raises(InvalidAmountError):
+        await wallets.grant_demo_credit("player-1", amount=100001)
+
+
+@pytest.mark.asyncio
 async def test_winning_increases_won_balance(wallets):
     await wallets.get_or_create_wallet("player-1")
     await wallets.credit_payout("player-1", 200, "room-1", funded_by="real")

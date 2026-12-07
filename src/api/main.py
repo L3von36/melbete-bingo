@@ -1,5 +1,5 @@
 """
-FastAPI application for Melbete Bingo.
+FastAPI application for Eskibet.
 
 Serves the REST API, WebSocket real-time updates, and the Telegram Mini
 App frontend. Routes are modularized under `src/api/routers/`.
@@ -17,7 +17,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -62,7 +62,7 @@ async def lifespan(app: FastAPI):
             await resume_active_room_if_needed()
         except Exception:  # noqa: BLE001
             logger.exception("Failed to resume the active room after restart")
-    logger.info("Melbete Bingo API starting up")
+    logger.info("Eskibet API starting up")
     background: list = []
     if os.environ.get("MOCK_DB") != "1":
         from src.services.engagement_service import engagement_loop
@@ -91,12 +91,12 @@ async def lifespan(app: FastAPI):
 
         await bus.stop()
         await close_db()
-    logger.info("Melbete Bingo API shutting down")
+    logger.info("Eskibet API shutting down")
 
 
 async def resume_active_room_if_needed():
     room_service = get_room_service()
-    for track in RoomService.TRACKS:
+    for track in RoomService.available_tracks():
         room = await room_service.rooms.get_latest(track)
         if not room:
             continue
@@ -121,7 +121,7 @@ async def resume_active_room_if_needed():
                 asyncio.create_task(lobby_countdown_task(room.id, initial_wait=remaining))
 
 
-app = FastAPI(title="Melbete Bingo API", version="4.0.0", lifespan=lifespan)
+app = FastAPI(title="Eskibet API", version="4.0.0", lifespan=lifespan)
 
 cors_origins = [settings.public_base_url.rstrip("/")] if settings.public_base_url else []
 app.add_middleware(
@@ -132,6 +132,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+_TELEGRAM_WEB_APP_PATHS = frozenset({"/app", "/bingo", "/admin", "/agent"})
 
 
 # Paths that keep working during maintenance: the admin panel itself and the public status endpoint
@@ -162,13 +164,27 @@ async def maintenance_gate(request: Request, call_next):
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
+    is_telegram_web_app = request.url.path in _TELEGRAM_WEB_APP_PATHS
+    frame_ancestors = (
+        "https://telegram.org https://*.telegram.org"
+        if is_telegram_web_app
+        else "'none'"
+    )
     response.headers.update({
         "X-Content-Type-Options": "nosniff",
-        "X-Frame-Options": "DENY",
         "Referrer-Policy": "no-referrer",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' wss: https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        "Content-Security-Policy": (
+            "default-src 'self'; script-src 'self' https://telegram.org; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; "
+            "connect-src 'self' wss: https:; "
+            f"frame-ancestors {frame_ancestors}; "
+            "base-uri 'self'; form-action 'self'"
+        ),
     })
+    if not is_telegram_web_app:
+        response.headers["X-Frame-Options"] = "DENY"
     if request.url.scheme == "https":
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
@@ -183,7 +199,7 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
     return JSONResponse(status_code=500, content={"detail": detail})
 
 
-APP_VERSION = "24"
+APP_VERSION = "35"
 
 
 class CacheStaticFiles(StaticFiles):
@@ -209,7 +225,7 @@ UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 @app.get("/")
 async def root():
-    return {"message": "Melbete Bingo API", "version": "4.0.0"}
+    return {"message": "Eskibet API", "version": "4.0.0"}
 
 
 @app.get("/ready")
@@ -230,12 +246,23 @@ async def readiness_check():
 
 @app.get("/health")
 async def health_check():
-    return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}
+    return JSONResponse(
+        {
+            "status": "healthy",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "version": APP_VERSION,
+        },
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/app", response_class=HTMLResponse)
 async def mini_app(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request, "APP_VERSION": APP_VERSION})
+    return templates.TemplateResponse(
+        "index.html",
+        {"request": request, "APP_VERSION": APP_VERSION},
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/download", response_class=HTMLResponse)
@@ -258,7 +285,11 @@ async def download_page(request: Request):
 
 @app.get("/bingo", response_class=HTMLResponse)
 async def bingo_app(request: Request):
-    return templates.TemplateResponse("bingo.html", {"request": request, "APP_VERSION": APP_VERSION})
+    return templates.TemplateResponse(
+        "bingo.html",
+        {"request": request, "APP_VERSION": APP_VERSION},
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 
@@ -335,7 +366,7 @@ async def round_cycler():
                 continue
             service = get_room_service()
             control = get_control_service()
-            for track in RoomService.TRACKS:
+            for track in RoomService.available_tracks():
                 try:
                     moved = await service.auto_advance_track(track, seconds)
                     if moved:
@@ -408,8 +439,15 @@ async def _lobby_countdown_inner(room_id: str, initial_wait: float | None = None
             break
         await asyncio.sleep(remaining)
 
-    _active_lobby_timers.discard(room_id)
-    await start_round_and_announce(room_id)
+    try:
+        await start_round_and_announce(room_id)
+    except InvalidStateError:
+        # A concurrent timer may have started the round after our last read.
+        # That is a successful transition, not a failed countdown.
+        room = await get_room_service().get_room(room_id)
+        if room.state not in {"running", "ended"}:
+            raise
+        logger.info("Countdown for room %s observed an already-started round", room_id)
 
 
 async def start_round_and_announce(room_id: str, force: bool = False):

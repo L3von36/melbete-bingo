@@ -20,7 +20,7 @@
   const watch = (n, fn, o) => { if (n) new MutationObserver(fn).observe(n, o || { childList: true, characterData: true, subtree: true }); };
   if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 4) <= 2) document.documentElement.classList.add("flow-lite");
   const room = () => state.room || {};
-  const LOGO = "/static/img/melbete-bingo-logo.png";
+  const LOGO = "/static/img/eskibet-mark.svg";
   $("cartela-grid")?.addEventListener("click", (e) => {      // premium tap burst on a cartela
     const c = e.target.closest(".cartela-cell");
     if (!c || c.disabled || c.classList.contains("taken")) return;

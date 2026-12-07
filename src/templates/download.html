@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Melbete Bingo - Android app</title>
-<link rel="icon" href="/static/img/favicon-32.png">
+<title>Eskibet - Android app</title>
+<link rel="icon" type="image/svg+xml" href="/static/img/eskibet-mark.svg">
 <style>
-  :root { --bg:#0e1331; --card:#171e45; --text:#fff; --muted:#a7b0d0; --accent:#ffb400; --line:#2a3366; color-scheme: dark; }
+  :root { --bg:#faf7fc; --card:#fff; --text:#292333; --muted:#766d80; --accent:#c13584; --line:#eee5f2; color-scheme: light; }
   * { box-sizing:border-box; }
   body { margin:0; padding:20px; padding-top:calc(20px + env(safe-area-inset-top)); padding-bottom:calc(20px + env(safe-area-inset-bottom)); background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
   main { max-width:520px; margin:0 auto; display:grid; gap:16px; }
@@ -14,7 +14,7 @@
   h1 { text-align:center; font-size:24px; margin:8px 0 0; }
   p.lead { text-align:center; color:var(--muted); margin:0; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
-  a.btn { display:block; text-align:center; background:var(--accent); color:#0e1331; font-weight:700; font-size:18px; padding:15px; border-radius:14px; text-decoration:none; }
+  a.btn { display:block; text-align:center; background:linear-gradient(45deg,#f58529,#dd2a7b 52%,#8134af); color:#fff; font-weight:700; font-size:18px; padding:15px; border-radius:14px; text-decoration:none; box-shadow:0 7px 18px rgb(193 53 132 / .2); }
   a.btn.off { opacity:.5; pointer-events:none; }
   ol { margin:0; padding-left:20px; } li { margin:6px 0; }
   .muted { color:var(--muted); font-size:13px; } code { word-break:break-all; font-size:12px; }
@@ -22,8 +22,8 @@
 </head>
 <body>
 <main>
-  <img class="logo" src="/static/img/bingo.png" alt="Melbete Bingo">
-  <h1>Melbete Bingo for Android</h1>
+  <img class="logo" src="/static/img/eskibet-mark.svg" alt="Eskibet">
+  <h1>Eskibet for Android</h1>
   <p class="lead">An app icon on your phone that opens the game in Telegram.</p>
 
   {% if apk_available %}
@@ -37,7 +37,7 @@
     <ol>
       <li>Tap <em>Download</em> and open the file when it finishes.</li>
       <li>If Android asks, allow your browser to <em>install unknown apps</em>, then tap <em>Install</em>.</li>
-      <li>Open <em>Melbete Bingo</em>. It takes you straight to the game in Telegram.</li>
+      <li>Open <em>Eskibet</em>. It takes you straight to the game in Telegram.</li>
     </ol>
   </section>
 

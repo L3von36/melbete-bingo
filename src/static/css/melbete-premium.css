@@ -114,7 +114,7 @@
 
 /* Shimmer: a light band swept across the logo, clipped to the logo's own shape. */
 .melbete-sheen, .logo-shine .melbete-sheen { position: absolute; inset: 0; pointer-events: none;
-  -webkit-mask: url(/static/img/melbete-bingo-logo.png) center / contain no-repeat; mask: url(/static/img/melbete-bingo-logo.png) center / contain no-repeat;
+  -webkit-mask: url(/static/img/eskibet-mark.svg) center / contain no-repeat; mask: url(/static/img/eskibet-mark.svg) center / contain no-repeat;
   background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .75) 50%, transparent 62%) no-repeat;
   background-size: 260% 100%; background-position: 130% 0; mix-blend-mode: overlay;
   animation: melbete-sheen 3.4s ease-in-out 1.2s infinite; }

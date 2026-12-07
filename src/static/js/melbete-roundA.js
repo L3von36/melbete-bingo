@@ -172,7 +172,7 @@
       '<button type="button" class="ob-skip" id="ob-skip" data-i18n="ob_skip"></button>' +
       '<div class="ob-slides">' +
         '<section class="ob-slide" data-i="0">' +
-          '<img class="ob-logo" src="/static/img/melbete-bingo-logo.png" alt="">' +
+          '<img class="ob-logo" src="/static/img/eskibet-mark.svg" alt="">' +
           '<h2 data-i18n="ob1_title"></h2><p data-i18n="ob1_text"></p>' +
           '<div class="ob-langs"><button type="button" data-lang="am" class="ob-lang">አማርኛ</button><button type="button" data-lang="en" class="ob-lang">English</button></div>' +
         '</section>' +

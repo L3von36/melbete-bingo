@@ -217,7 +217,7 @@ function setActiveTab(tab) {
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
   document.getElementById("topbar-title").textContent = TAB_TITLES[tab] || "Admin";
   const context = document.getElementById("topbar-context");
-  if (context) context.textContent = TAB_CONTEXT[tab] || "Melbete administration";
+  if (context) context.textContent = TAB_CONTEXT[tab] || "Eskibet administration";
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
 

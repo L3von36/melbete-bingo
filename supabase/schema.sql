@@ -222,6 +222,12 @@ CREATE TABLE IF NOT EXISTS system_settings (
     max_bots_real_10                INTEGER NOT NULL DEFAULT 10,
     max_bots_real_50                INTEGER NOT NULL DEFAULT 10,
     max_bots_bonus                  INTEGER NOT NULL DEFAULT 10,
+    payout_custom_real_10           BOOLEAN NOT NULL DEFAULT FALSE,
+    payout_custom_real_50           BOOLEAN NOT NULL DEFAULT FALSE,
+    payout_custom_bonus             BOOLEAN NOT NULL DEFAULT FALSE,
+    payout_ratio_real_10            DOUBLE PRECISION NOT NULL DEFAULT 0.8,
+    payout_ratio_real_50            DOUBLE PRECISION NOT NULL DEFAULT 0.8,
+    payout_ratio_bonus              DOUBLE PRECISION NOT NULL DEFAULT 0.8,
     updated_at                      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

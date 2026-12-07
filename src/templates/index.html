@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Melbete Bingo</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Eskibet</title>
 <link rel="stylesheet" href="/static/css/style.css?v={{ APP_VERSION }}">
 <link rel="stylesheet" href="/static/css/gameselect.css?v={{ APP_VERSION }}">
 <link rel="stylesheet" href="/static/css/inbox.css?v={{ APP_VERSION }}">
@@ -15,8 +14,9 @@
 <link rel="stylesheet" href="/static/css/melbete-cosmic.css?v={{ APP_VERSION }}">
 <link rel="stylesheet" href="/static/css/melbete-roundA.css?v={{ APP_VERSION }}">
 <link rel="stylesheet" href="/static/css/melbete-payflow.css?v={{ APP_VERSION }}">
-  <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32.png">
-  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/css/eskibet-theme.css?v={{ APP_VERSION }}">
+  <link rel="icon" type="image/svg+xml" href="/static/img/eskibet-mark.svg">
+<link rel="apple-touch-icon" href="/static/img/eskibet-touch-icon.png">
 </head>
 <body>
 <div id="app-shell">
@@ -28,7 +28,7 @@
        button; this is the only page that does. -->
   <header id="top-bar" class="hidden melbete-stars">
     <div class="topbar-brand">
-      <span class="logo-shine"><picture><source srcset="/static/img/melbete-bingo-logo.webp" type="image/webp"><img src="/static/img/melbete-bingo-logo.png" alt="Melbete Bingo" class="brand-logo-img"></picture><i class="melbete-sheen"></i></span>
+      <span class="logo-shine eskibet-brand-lockup"><span class="eskibet-brand-mark" aria-hidden="true">E</span><span class="eskibet-wordmark">Eskibet</span></span>
     </div>
     <button id="balance-btn" class="header-balance" type="button" title="Tap for transaction history" aria-label="Available balance. Tap for transaction history">
       <span class="balance-label" data-i18n="bal_label">Available balance</span>
@@ -57,7 +57,7 @@
     <div id="loading-view" class="view active">
       <div class="melbete-splash" aria-hidden="true">
         <span class="mb-splash-sky"></span><span class="mb-orbit"><i></i><i></i></span>
-        <span class="melbete-splash-logo"><img src="/static/img/melbete-bingo-logo.png" alt=""><i class="melbete-sheen"></i></span>
+        <span class="melbete-splash-logo eskibet-splash-lockup"><span class="eskibet-brand-mark">E</span><span class="eskibet-wordmark">Eskibet</span></span>
         <p class="mb-splash-tag" data-i18n="splash_tag">Play. Win. Cash out.</p>
       </div>
     </div>
@@ -125,7 +125,6 @@
       <h3 id="deposit-modal-title" data-i18n="dep_title">💳 ገንዘብ ማስገቢያ</h3>
       <p class="muted small" data-i18n="dep_intro">የመክፈያ ዘዴዎን ይምረጡ፣ ገንዘቡን ይላኩ፣ ከዚያም ክፍያዎ በፍጥነት እንዲረጋገጥ የግብይቱን ኤስኤምኤስ እና ስክሪንሾት ያያይዙ።</p>
       <p id="deposit-cashback-note" class="cashback-note"></p>
-
       <div class="payment-step">
         <span class="payment-step-badge">1</span>
         <span class="payment-step-label" data-i18n="dep_s1">ገንዘብ የሚልኩበትን የመክፈያ ዘዴ ይምረጡ</span>
@@ -334,6 +333,7 @@
   <div id="toast" class="toast hidden"></div>
 </div>
 
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="/static/js/melbete-net.js?v={{ APP_VERSION }}"></script>
 <script src="/static/js/melbete-core.js?v={{ APP_VERSION }}"></script>
 <script src="/static/js/melbete-i18n.js?v={{ APP_VERSION }}"></script>

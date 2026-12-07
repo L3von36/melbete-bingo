@@ -13,11 +13,12 @@
 
 // `tg`, `API`, initIdentity(), toast(), api(), idemKey() come from
 // melbete-core.js, which bingo.html loads first.
+const CLIENT_APP_VERSION = new URL(document.currentScript?.src || location.href, location.href).searchParams.get("v");
 const state = {
   playerId: null,
   telegramId: null,
   displayName: "Player",
-  track: null, // "real_10" | "real_50" | "bonus" - which of the 3 rooms the player is currently in
+  track: null, // selected Bingo room track
   room: null,
   myCards: [], // up to `room.cards_per_player` cartelas (optional 2nd cartela)
   cardsPerPlayer: null, // populated from room data
@@ -29,6 +30,9 @@ const state = {
   countdownRefreshTimer: null,
   countdownRemaining: null,
   pollTimer: null,
+  polling: false,
+  refreshPromise: null,
+  sessionRevision: 0,
   wsHeartbeatTimer: null,
   claimedCardIds: new Set(),
   claimingCardIds: new Set(),
@@ -52,7 +56,7 @@ const BINGO_COLUMN_SIZE = 15;
 const BINGO_MIN_BALL = 1;
 const BINGO_MAX_BALL = 75;
 
-// Labels/descriptions for the 3 rooms shown on the room-select screen.
+// Labels/descriptions for rooms shown on the room-select screen.
 // Order here is display order. In Amharic - this screen's text is
 // deliberately localized (the rest of the app stays English) since
 // players are Ethiopia-based and the new 3-room change could otherwise
@@ -577,20 +581,12 @@ async function reserveCartela(n, btn) {
   btn.dataset.pending = "1";
   btn.classList.add("mine", "pending");
 
+  let result;
   try {
-    const result = await api(`/api/session/${state.room.id}/select-cartela`, {
+    result = await api(`/api/session/${state.room.id}/select-cartela`, {
       method: "POST",
       body: JSON.stringify({ player_id: state.playerId, cartela_number: n }),
     });
-    state.myCards.push(result.card);
-    state.room = { ...state.room, ...result.room };
-    delete btn.dataset.pending;
-    btn.classList.remove("pending");
-    renderCartelaPreview();
-    renderCartelaGrid();
-    connectWebSocket();
-    startPolling();
-    return result.card;
   } catch (e) {
     // Revert optimistic state on failure
     delete btn.dataset.pending;
@@ -601,6 +597,20 @@ async function reserveCartela(n, btn) {
     renderCartelaGrid();
     return null;
   }
+
+  // The server accepted the reservation. Apply its snapshot before starting
+  // optional live updates so a WebSocket failure cannot undo a successful pick.
+  state.sessionRevision += 1;
+  state.myCards.push(result.card);
+  state.room = { ...state.room, ...result.room };
+  delete btn.dataset.pending;
+  btn.classList.remove("pending");
+  renderCartelaPreview();
+  renderCartelaGrid();
+  showCountdownFromServer();
+  connectWebSocketSafely();
+  startPolling();
+  return result.card;
 }
 
 async function onReleaseCartela(cardId) {
@@ -609,6 +619,7 @@ async function onReleaseCartela(cardId) {
       method: "POST",
       body: JSON.stringify({ player_id: state.playerId, card_id: cardId }),
     });
+    state.sessionRevision += 1;
     state.myCards = state.myCards.filter((c) => c.id !== cardId);
     renderCartelaPreview();
     await refreshCurrentRoom();
@@ -636,7 +647,9 @@ async function onReleaseCartela(cardId) {
 // the room-select screen - see loadTrackSelect()/selectTrack()).
 async function bootstrapSession() {
   if (!state.track) return;
+  const revision = state.sessionRevision;
   const room = await api(`/api/session?track=${state.track}`);
+  if (revision !== state.sessionRevision || !state.track) return;
   await renderRoom(room);
 }
 
@@ -688,7 +701,7 @@ async function loadTrackSelect() {
     const track = lobby[trackId];
     if (!meta || !track) return;
 
-    const chipLabel = "10 ብር · መደበኛ";
+    const chipLabel = meta.chipLabel || "10 ብር · መደበኛ";
 
     const card = document.createElement("button");
     card.type = "button";
@@ -723,6 +736,7 @@ async function loadTrackSelect() {
 
 async function selectTrack(trackId) {
   if (!TRACK_META[trackId]) return;
+  state.sessionRevision += 1;
   state.track = trackId;
   state.room = null;
   updateRoomHeader(trackId);
@@ -737,8 +751,10 @@ async function selectTrack(trackId) {
 }
 
 async function switchToTrackSelect() {
+  state.sessionRevision += 1;
   state.track = null;
   state.room = null;
+  stopPolling();
   updateRoomHeader(null);
   state.ws?.close();
   state.ws = null;
@@ -766,7 +782,14 @@ async function refreshCurrentRoom() {
   // captured room id - this app has exactly one shared session at a time
   // for anyone still actively in the lobby or a live round, so there's
   // never a good reason to ask about a specific id here.
-  return bootstrapSession();
+  if (state.refreshPromise) return state.refreshPromise;
+  const refresh = bootstrapSession();
+  state.refreshPromise = refresh;
+  try {
+    await refresh;
+  } finally {
+    if (state.refreshPromise === refresh) state.refreshPromise = null;
+  }
 }
 
 async function renderRoom(room) {
@@ -787,7 +810,6 @@ async function renderRoom(room) {
     state.lastCalledCount = -1; // force a full called-numbers repaint on the new round
     setLobbyLocked(false);
     document.getElementById("winner-overlay").classList.add("hidden");
-    connectWebSocket();
   }
 
   if (room.state === "waiting") {
@@ -809,6 +831,16 @@ async function renderRoom(room) {
     await renderLobby(room, switchedRoom);
   } else {
     await renderLobby(room, switchedRoom);
+  }
+
+  if (switchedRoom) {
+    try {
+      connectWebSocket();
+    } catch (e) {
+      // Initial rendering and polling must still work if this WebView cannot
+      // create a WebSocket (for example, due to a Telegram proxy restriction).
+      console.error("Room WebSocket unavailable; polling will keep the game updated.", e);
+    }
   }
 }
 
@@ -834,6 +866,9 @@ async function renderLobby(room, switchedRoom) {
 }
 
 async function renderRunning(room, switchedRoom) {
+  // Show the game immediately; loading a player's cards is supplementary and
+  // must not leave the full-page loading screen up while the request runs.
+  renderDrawScreen(room, { watching: !state.myCards.length });
   if (switchedRoom || state.myCards.length === 0) {
     try {
       const cardsRes = await api(`/api/session/${room.id}/my-cards?player_id=${state.playerId}`);
@@ -886,6 +921,10 @@ function showWaitingScreen(room) {
 }
 
 async function renderEnded(room, switchedRoom) {
+  // Results may need a card lookup, but the game/results view should be visible
+  // while that request is in flight.
+  renderDrawScreen(room, { watching: !state.myCards.length });
+  renderCalledNumbers(room.called_numbers || []);
   if (switchedRoom || state.myCards.length === 0) {
     try {
       const cardsRes = await api(`/api/session/${room.id}/my-cards?player_id=${state.playerId}`);
@@ -1061,7 +1100,8 @@ async function onClaimBingo(card, silent = false) {
 // logic" that could ever disagree with what a reload shows.
 // ---------------------------------------------------------------------
 function startPolling() {
-  clearTimeout(state.pollTimer);
+  if (state.polling) return;
+  state.polling = true;
   // WebSocket delivery is the normal real-time path; this is the safety
   // net for a dropped/zombied Telegram socket (see connectWebSocket's
   // heartbeat). Now that the API and DB are co-located on Azure UAE North,
@@ -1069,13 +1109,21 @@ function startPolling() {
   // straining the DB. During "running" every 2s is the upper bound on
   // auto-bingo latency for players with a dead socket; lobby/idle uses 5s.
   const scheduleNext = () => {
+    if (!state.polling) return;
     const intervalMs = state.room?.state === "running" ? 2000 : 5000;
     state.pollTimer = setTimeout(async () => {
+      state.pollTimer = null;
       if (!document.hidden) await refreshCurrentRoom().catch(() => {});
       scheduleNext();
     }, intervalMs);
   };
   scheduleNext();
+}
+
+function stopPolling() {
+  state.polling = false;
+  clearTimeout(state.pollTimer);
+  state.pollTimer = null;
 }
 
 // ---------------------------------------------------------------------
@@ -1107,7 +1155,7 @@ function connectWebSocket() {
   ws.onopen = () => { window.MelbeteNet?.socket(true); };
   ws.onclose = () => {
     clearInterval(state.wsHeartbeatTimer);
-    if (state.ws === ws) { window.MelbeteNet?.socket(false); setTimeout(() => connectWebSocket(), 2000); }
+    if (state.ws === ws) { window.MelbeteNet?.socket(false); setTimeout(connectWebSocketSafely, 2000); }
   };
   ws.onerror = () => ws.close();
 
@@ -1131,6 +1179,15 @@ function connectWebSocket() {
   }, 15000);
 }
 
+function connectWebSocketSafely() {
+  try {
+    connectWebSocket();
+  } catch (e) {
+    // Polling remains the fallback if this WebView cannot create a socket.
+    console.error("Room WebSocket unavailable; polling will keep the game updated.", e);
+  }
+}
+
 // Telegram Mini Apps commonly suspend timers/sockets while backgrounded and
 // resume without any clean disconnect event. Rather than wait out the
 // heartbeat watchdog above, force an immediate resync + connection check
@@ -1138,10 +1195,28 @@ function connectWebSocket() {
 // on "my auto-bingo claim was late" for anyone who had briefly switched
 // away and back during a round.
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden || !state.room) return;
+  if (document.hidden) return;
+  checkForAppUpdate();
+  if (!state.room) return;
   refreshCurrentRoom().catch(() => {});
-  connectWebSocket();
+  connectWebSocketSafely();
 });
+
+let versionCheckInFlight = false;
+async function checkForAppUpdate() {
+  if (!CLIENT_APP_VERSION || versionCheckInFlight || document.hidden) return;
+  versionCheckInFlight = true;
+  try {
+    const response = await fetch(`/health?version_check=${Date.now()}`, { cache: "no-store" });
+    if (!response.ok) return;
+    const health = await response.json();
+    if (health.version && health.version !== CLIENT_APP_VERSION) window.location.reload();
+  } catch (e) {
+    console.warn("Could not check for a Mini App update.", e);
+  } finally {
+    versionCheckInFlight = false;
+  }
+}
 
 // A transient failure here (a dropped connection mid-request, a slow
 // response under load, momentarily-stale identity) must never surface as
@@ -1585,6 +1660,7 @@ async function main() {
     initIdentity(state);
     wireEvents();
     document.getElementById("top-bar").classList.remove("hidden");
+    showView("track-select-view");
     await Promise.all([refreshWallet(), loadPrefs()]);
     const urlParams = new URLSearchParams(window.location.search);
     const trackParam = urlParams.get("track") || (TRACK_ORDER.length === 1 ? TRACK_ORDER[0] : null);
@@ -1595,8 +1671,10 @@ async function main() {
     }
     startPolling();
     setInterval(refreshWallet, 8000);
+    setInterval(checkForAppUpdate, 60000);
   } catch (e) {
     console.error(e);
+    showView("loading-view");
     showLoadError(e);
   }
 }

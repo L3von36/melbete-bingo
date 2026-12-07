@@ -79,6 +79,7 @@ class Settings(BaseSettings):
     secret_key: str
     app_env: str = "development"
     debug: bool = False
+    demo_mode: bool = False
     reconciliation_hour_eat: int = 3  # hour (Ethiopia time) of the daily wallet reconciliation report; -1 disables
 
     @model_validator(mode="after")
@@ -173,6 +174,11 @@ class Settings(BaseSettings):
     @property
     def payment_method_list(self) -> list[str]:
         return [m.strip() for m in self.payment_methods.split(",") if m.strip()]
+
+    @property
+    def demo_mode_enabled(self) -> bool:
+        """Keep free demo credits unavailable in production, even if misconfigured."""
+        return self.demo_mode and self.app_env.strip().lower() != "production"
 
     # --- Azure Storage -------------------------------------------------
     azure_storage_connection_string: Optional[str] = None

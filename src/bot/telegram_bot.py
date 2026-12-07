@@ -14,6 +14,7 @@ import re
 from datetime import datetime, timezone
 from typing import Optional
 
+from fastapi import HTTPException
 from telegram import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -35,6 +36,8 @@ from telegram.ext import (
 )
 
 from src.core.config import settings
+from src.core.db import get_pool
+from src.core.rate_limit import enforce as enforce_rate_limit
 from src.models.schemas import Player
 from src.repositories import LinkCodeRepository, PlayerRepository
 from src.repositories.player_repository import PhoneAlreadyRegistered
@@ -146,6 +149,7 @@ class MelbeteBingoBot:
 
         self.app.add_handler(CommandHandler("start", self.start_command))
         self.app.add_handler(CommandHandler("help", self.help_command))
+        self.app.add_handler(CommandHandler("ready", self.ready_command))
         self.app.add_handler(CommandHandler("play", self.play_command))
         self.app.add_handler(CommandHandler("balance", self.balance_command))
         self.app.add_handler(CommandHandler("mute", self.mute_command))
@@ -171,12 +175,31 @@ class MelbeteBingoBot:
         if isinstance(context.error, Forbidden):
             logger.info("Telegram delivery skipped: the bot was blocked or the chat is unavailable.")
             return
-
         logger.error("Unhandled Telegram update error", exc_info=context.error)
+
+    async def ready_command(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        """Report bot polling and database readiness when called in Telegram."""
+        if not update.message:
+            return
+        try:
+            async def check_database():
+                pool = await get_pool()
+                return await pool.fetchval("SELECT 1")
+
+            await asyncio.wait_for(check_database(), timeout=3)
+        except Exception:
+            logger.warning("Bot readiness check failed: database unavailable", exc_info=True)
+            await update.message.reply_text("⚠️ Bot is online, but the database is unavailable.")
+            return
+        await update.message.reply_text("✅ Bot and database are ready.")
 
     def _game_url(self) -> str:
         base = (settings.public_base_url or "").rstrip("/")
         return f"{base}/app"
+
+    def _demo_url(self) -> str:
+        base = (settings.public_base_url or "").rstrip("/")
+        return f"{base}/bingo?track=bonus"
 
     def _admin_url(self) -> str:
         base = (settings.public_base_url or "").rstrip("/")
@@ -296,9 +319,9 @@ class MelbeteBingoBot:
         try:
             from pathlib import Path
 
-            path = Path(__file__).resolve().parents[1] / "static" / "img" / "welcome-banner.jpg"
+            path = Path(__file__).resolve().parents[1] / "static" / "img" / "eskibet-welcome.png"
             with open(path, "rb") as f:
-                await update.message.reply_photo(f, caption="Welcome to Melbete Bingo")
+                await update.message.reply_photo(f, caption="Welcome to Eskibet")
         except Exception:
             logger.warning("Could not send welcome banner", exc_info=True)
 
@@ -459,7 +482,7 @@ class MelbeteBingoBot:
                 one_time_keyboard=True,
             )
 
-            welcome_msg = "🎉 *Welcome to Melbete Bingo!*\n\n"
+            welcome_msg = "🎉 *Welcome to Eskibet!*\n\n"
             if referrer_name:
                 welcome_msg += f"You were invited by your friend *{referrer_name}*! 🤝\n\n"
             welcome_msg += (
@@ -482,8 +505,8 @@ class MelbeteBingoBot:
                 bonus_per_ref = s.referral_bonus
 
                 invite_text = (
-                    "🎮 Join me on Melbete Games! 🎪\n\n"
-                    f"I'm playing Melbete Bingo, the ultimate live 75-ball bingo game! "
+                    "🎮 Join me on Eskibet! 🎪\n\n"
+                    f"I'm playing Eskibet Bingo, the ultimate live 75-ball bingo game! "
                     f"Play with real people, win awesome payouts, and claim your {free_credit} ETB FREE welcome credit immediately! 💰\n\n"
                     "👇 TAP HERE TO PLAY NOW AND CLAIM YOUR FREE CREDIT! 👇"
                 )
@@ -514,7 +537,11 @@ class MelbeteBingoBot:
             "Pick an option below:"
         )
         keyboard = [
-            [InlineKeyboardButton("🎮 Play Now", callback_data="play_now")],
+            [InlineKeyboardButton("🎮 Open Eskibet", web_app=WebAppInfo(url=self._game_url()))],
+        ]
+        if settings.demo_mode_enabled:
+            keyboard.append([InlineKeyboardButton("🧪 Add 1,000 demo credits", callback_data="demo_credit")])
+        keyboard.extend([
             [
                 InlineKeyboardButton("💳 ገንዘብ ማስገባት", callback_data="topup"),
                 InlineKeyboardButton("🏧 ገንዘብ ማውጣት", callback_data="withdraw"),
@@ -524,7 +551,7 @@ class MelbeteBingoBot:
                 InlineKeyboardButton("🤝 Referral", callback_data="referral"),
             ],
             [InlineKeyboardButton("❓ Help", callback_data="help")],
-        ]
+        ])
         await update.message.reply_text(
             text, parse_mode="Markdown", reply_markup=InlineKeyboardMarkup(keyboard)
         )
@@ -542,7 +569,7 @@ class MelbeteBingoBot:
         except PhoneAlreadyRegistered:
             logger.warning("Registration blocked: phone already used by another account (player %s)", player.id)
             await update.message.reply_text(
-                "⚠️ This phone number is already linked to another Melbete Bingo account.\n\n"
+                "⚠️ This phone number is already linked to another Eskibet account.\n\n"
                 "If that was you on a different Telegram account, please contact support and we will help you move over.",
                 reply_markup=ReplyKeyboardRemove(),
             )
@@ -1115,8 +1142,8 @@ class MelbeteBingoBot:
 
         import urllib.parse
         invite_text = (
-            "🎮 Join me on Melbete Games! 🎪\n\n"
-            f"I'm playing Melbete Bingo, the ultimate live 75-ball bingo game! "
+            "🎮 Join me on Eskibet! 🎪\n\n"
+            f"I'm playing Eskibet Bingo, the ultimate live 75-ball bingo game! "
             f"Play with real people, win awesome payouts, and claim your {stats.get('free_credit_amount', 50)} ETB FREE welcome credit immediately! 💰\n\n"
             "👇 TAP HERE TO PLAY NOW AND CLAIM YOUR FREE CREDIT! 👇"
         )
@@ -1155,12 +1182,43 @@ class MelbeteBingoBot:
             return
 
         keyboard = InlineKeyboardMarkup([[
-            InlineKeyboardButton("🎮 Open Melbete Games", web_app=WebAppInfo(url=self._game_url()))
+            InlineKeyboardButton("🎮 Open Eskibet", web_app=WebAppInfo(url=self._game_url()))
         ]])
         await message.reply_text(
-            "🎮 Tap below to open Melbete Games - pick Bingo to jump right into the game. If a round is "
+            "🎮 Tap below to open Eskibet - pick Bingo to jump right into the game. If a round is "
             "already running, you'll see it live and can join the next one; otherwise pick your cartela "
             "number to join now!",
+            reply_markup=keyboard,
+        )
+
+    async def demo_credit_command(self, update, context: ContextTypes.DEFAULT_TYPE):
+        user, message = self._user_and_message(update)
+        if not settings.demo_mode_enabled:
+            await message.reply_text("Demo credits are unavailable.")
+            return
+
+        player = await self.players.get_by_telegram_id(str(user.id))
+        if not player or player.registration_state != "complete":
+            await message.reply_text("Please /start first to register.")
+            return
+        if player.is_banned:
+            await message.reply_text("🚫 Your account has been suspended. Contact support if you believe this is a mistake.")
+            return
+
+        try:
+            enforce_rate_limit("demo_credit", player.id)
+        except HTTPException as error:
+            await message.reply_text(error.detail)
+            return
+
+        transaction = await self.wallets.grant_demo_credit(player.id)
+        keyboard = InlineKeyboardMarkup([[
+            InlineKeyboardButton("🎮 Open Demo Room", web_app=WebAppInfo(url=self._demo_url()))
+        ]])
+        await message.reply_text(
+            f"🧪 Added {transaction.amount:,} ETB in demo credits. "
+            f"Demo balance: {transaction.balance_after:,} ETB. "
+            "These credits are for demo play only and cannot be withdrawn.",
             reply_markup=keyboard,
         )
 
@@ -1168,7 +1226,7 @@ class MelbeteBingoBot:
         _, message = self._user_and_message(update)
         s = await self.admin_service.get_settings()
         help_text = f"""
-📖 *Melbete Bingo - How to Play*
+📖 *Eskibet Bingo - How to Play*
 
 This is a *live global game* - everyone online plays the same round together.
 
@@ -1310,6 +1368,8 @@ Good luck! 🍀
 
         if data == "play_now":
             await self.play_command(query, context)
+        elif data == "demo_credit":
+            await self.demo_credit_command(query, context)
         elif data == "balance":
             await self.balance_command(query, context)
         elif data == "help":
@@ -1393,7 +1453,7 @@ Good luck! 🍀
 
     def run(self):
         """Run the bot with long-polling."""
-        logger.info("Starting Melbete Bingo Bot...")
+        logger.info("Starting Eskibet Bot...")
         asyncio.run(self._run_polling_without_updater())
 
     async def _run_polling_without_updater(self):

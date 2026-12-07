@@ -61,7 +61,7 @@ REWARD_MODES = ("new", "all")   # "new" = stop new claims only; "all" = also hol
 _LANG_TEXTS = ("cashback_note", "agent_intro", "agent_link_hint", "agent_note_hint")
 TEXT_KEYS = ("deposit_intro", "withdraw_intro", "home_note") + tuple(f"{k}_{lang}" for k in _LANG_TEXTS for lang in ("en", "am"))
 
-DEFAULT_MAINTENANCE_MESSAGE = "Melbete Bingo is under maintenance. We'll be back shortly."
+DEFAULT_MAINTENANCE_MESSAGE = "Eskibet is under maintenance. We'll be back shortly."
 DEFAULT_KILL_MESSAGE = "Money movement and play are temporarily paused. Please check back soon."
 
 DEFAULT_CONFIG: dict = {
@@ -889,5 +889,5 @@ def format_alert(alert_type: str, d: dict) -> str:
         return (f"{icon} Bonus budget {what}\n{d.get('reward_type', '?')} {d.get('scope', '')} budget: "
                 f"{d.get('used', 0):,} of {d.get('budget', 0):,} ETB")
     if alert_type == "test":
-        return "\u2705 Test alert from Melbete Admin. You will receive alerts here."
+        return "\u2705 Test alert from Eskibet Admin. You will receive alerts here."
     return str(d.get("summary", alert_type))

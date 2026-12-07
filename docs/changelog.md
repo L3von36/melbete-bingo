@@ -1,3 +1,19 @@
+# Eskibet rebrand
+
+- Rebranded the player hub, Bingo room, admin, agent and Android launcher as Eskibet with a light interface and Instagram-inspired gradient accents.
+- Updated Telegram bot messages and the welcome artwork, plus app titles, launcher assets and icons.
+- `APP_VERSION` bumped to 25 so browsers fetch the updated CSS and JavaScript.
+
+## Demo-mode shortcut
+
+- Added a demo-mode card to the Telegram Mini App home screen with direct actions to add demo credits or enter the bonus-only Demo room.
+- Added a demo-credit action in the Telegram bot menu, and made the bot's Open Eskibet button launch the Mini App directly.
+- The Mini App now shows its home screen before waiting for wallet requests.
+- Moved the Telegram SDK script after the Mini App markup so a slow third-party script cannot leave the page blank before rendering.
+- The Bingo room-selection screen now appears before wallet requests finish.
+- Disabled HTML caching for the two Mini App entry pages so Telegram fetches the latest startup code.
+- `APP_VERSION` bumped to 29 so browsers fetch the updated UI and translations.
+
 # Round A - first impressions and the money flow
 
 - Cosmic splash (starfield, orbiting rings, tagline) behind the existing loading view.

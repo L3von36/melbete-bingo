@@ -198,7 +198,7 @@ class ControlService:
         try:
             from src.services.room_service import RoomService
 
-            return [t for t in RoomService.TRACKS if t in cl.TRACKS]
+            return [t for t in RoomService.available_tracks() if t in cl.TRACKS]
         except Exception:  # noqa: BLE001
             return ["real_10"]
 

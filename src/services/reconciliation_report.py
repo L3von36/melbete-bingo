@@ -26,7 +26,7 @@ def format_report(r: dict, today: str) -> tuple[str, bool]:
     problems = bool(crit)
     t, p = r["totals"], r["pending"]
     lines = [
-        f"Melbete Bingo daily reconciliation - {today}",
+        f"Eskibet daily reconciliation - {today}",
         "ALERT: balance problems found" if problems else "OK: no balance problems",
         f"Player money: {t['real_total']} ETB (withdrawable {t['withdrawable']}), bonus {t['bonus_total']}, wallets {t['wallets']}",
         f"Pending: {p['topups']} deposits, {p['withdrawals']} withdrawals ({p['withdrawal_amount']} ETB), {p['stale']} older than 24h",

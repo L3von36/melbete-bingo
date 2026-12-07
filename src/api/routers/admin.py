@@ -411,7 +411,7 @@ async def admin_get_bot_status(admin_id: str = Depends(require_admin_dep)):
 async def admin_toggle_bot_system(request: Request, payload: dict = Body(...), requester: str = Depends(require_admin_dep)):
     enabled = bool(payload.get("enabled", False))
     track = payload.get("track", "real_10")
-    if track not in RoomService.TRACKS:
+    if track not in RoomService.available_tracks():
         raise HTTPException(status_code=400, detail=f"Unknown track '{track}'")
     s = await get_admin_service().toggle_bot_system(requester, enabled, track=track)
     await _audit(request, requester, "settings.bots_toggle", target_type="config", target_id=f"bots:{track}",
@@ -1107,7 +1107,7 @@ async def admin_update_game_stats(
         elif key in ("auto_draw", "advanced"):
             updates[key] = bool(val)
         elif key == "track":
-            if val not in RoomService.TRACKS:
+            if val not in RoomService.available_tracks():
                 raise HTTPException(status_code=400, detail=f"Invalid track '{val}'")
             updates["track"] = val
         elif key == "end_reason":
@@ -1222,7 +1222,7 @@ async def admin_clear_waiting_games(
     _active_bot_fills.clear()
 
     # Ensure a fresh waiting room exists for each track
-    for t in svc.TRACKS:
+    for t in svc.available_tracks():
         try:
             await svc.get_or_create_waiting_session(t)
         except Exception:
@@ -1237,7 +1237,7 @@ async def admin_clear_waiting_games(
 async def admin_report(admin_id: str = Depends(require_admin_dep)):
     room_service = get_room_service()
     tracks = {}
-    for t in RoomService.TRACKS:
+    for t in RoomService.available_tracks():
         r = await room_service.get_or_create_waiting_session(t)
         tracks[t] = {
             "room_id": r.id,

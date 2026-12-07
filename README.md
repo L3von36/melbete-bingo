@@ -1,4 +1,4 @@
-# 🎉 Melbete Bingo
+# 🎉 Eskibet
 
 A real-time multiplayer Bingo game built as a **Telegram Mini App**, with
 a wallet in ETB, manually approved deposits and withdrawals, server-verified

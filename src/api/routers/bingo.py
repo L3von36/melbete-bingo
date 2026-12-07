@@ -125,7 +125,7 @@ def start_bot_fill(room_id: str) -> None:
 
 @router.get("/api/session")
 async def get_session(track: str = "real_10"):
-    if track not in RoomService.TRACKS:
+    if track not in RoomService.available_tracks():
         raise HTTPException(status_code=400, detail=f"Unknown track '{track}'")
     room = await get_room_service().get_or_create_waiting_session(track)
     if room.state == "waiting":
@@ -143,8 +143,9 @@ async def get_lobby():
         player_count = await _player_count_in_room(room.id)
         return await _room_summary(room, player_count)
 
-    summaries = await asyncio.gather(*(_track_summary(t) for t in RoomService.TRACKS))
-    return {track: summary for track, summary in zip(RoomService.TRACKS, summaries)}
+    tracks = RoomService.available_tracks()
+    summaries = await asyncio.gather(*(_track_summary(t) for t in tracks))
+    return {track: summary for track, summary in zip(tracks, summaries)}
 
 
 @router.get("/api/session/{room_id}")
@@ -295,7 +296,7 @@ async def select_cartela(
         if track == "bonus":
             raise HTTPException(
                 status_code=402,
-                detail="Not enough bonus balance to join. Earn bonus credit through referrals or promotions, then come back.",
+                detail="Not enough demo credits to join. Add more from the Deposit screen, then come back.",
             )
         raise HTTPException(status_code=402, detail="Insufficient balance - please deposit to join")
 

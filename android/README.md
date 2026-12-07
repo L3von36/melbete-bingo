@@ -1,7 +1,7 @@
-# Melbete Bingo - Android app
+# Eskibet - Android app
 
 A small native Android app (no dependencies, no permissions, no network access of its own). It gives players
-a normal app icon that opens the Melbete bot in Telegram, where the game's **Play** button is, and helps
+a normal app icon that opens the Eskibet bot in Telegram, where the game's **Play** button is, and helps
 them install Telegram if it is missing.
 
 **Why it opens Telegram instead of showing the game itself:** the game is a Telegram Mini App. Every wallet and

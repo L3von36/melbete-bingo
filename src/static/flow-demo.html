@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Test as player - Melbete flow</title><meta name="robots" content="noindex">
+<title>Test as player - Eskibet flow</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="/static/css/style.css"><link rel="stylesheet" href="/static/css/melbete-fonts.css"><link rel="stylesheet" href="/static/css/melbete-theme.css">
 <link rel="stylesheet" href="/static/css/melbete-premium.css"><link rel="stylesheet" href="/static/css/melbete-cosmic.css"><link rel="stylesheet" href="/static/css/melbete-flow.css"><link rel="stylesheet" href="/static/css/melbete-flow-premium.css">
 <style>body{padding:1rem;max-width:520px;margin:0 auto;font-family:Inter,system-ui,sans-serif;color:#F8FAFC}h1{font-family:Sora,Inter,sans-serif;font-size:1.3rem}.grid{display:grid;gap:.6rem;margin:1rem 0}.note{font-size:.8rem;opacity:.7}#stage{position:relative;min-height:60px}#wd{display:none}.winner-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:1400}</style></head>
@@ -27,7 +27,7 @@
   const X = (g, k) => { const v = cfg[g]; return v && k in v ? v[k] : D[g][k]; };
   const $s = document.getElementById("stage");
   const mk = (cls, html) => { const e = document.createElement("div"); e.className = cls; e.innerHTML = html; return e; };
-  const LOGO = "/static/img/melbete-bingo-logo.png";
+  const LOGO = "/static/img/eskibet-mark.svg";
 
   function splash() {
     if (!X("splash", "enabled")) return say("Splash is switched off in your settings.");

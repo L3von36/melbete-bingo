@@ -4,11 +4,14 @@ Wallet balance, Deposits, Withdrawals, Payment Methods, and Transactions endpoin
 from fastapi import APIRouter, Body, Header, HTTPException, Request
 
 from src.api.idempotency import run_idempotent
+from src.core.config import settings
 from src.core.rate_limit import client_ip, enforce as enforce_rate_limit
 from src.services.abuse_signals import record_ip
 from src.repositories import PaymentMethodRepository, PlayerRepository
 from src.services import InsufficientBalanceError
 from src.services.wallet_service import (
+    DEMO_CREDIT_AMOUNT,
+    DEMO_CREDIT_MAX_AMOUNT,
     DuplicateTransactionError,
     InvalidAmountError,
     WithdrawalAddressMissingError,
@@ -41,6 +44,8 @@ async def get_wallet(
         # balance, never negative - this is the same cap the withdrawal hold enforces.
         "withdrawable_balance": max(0, min(int(wallet.won_balance or 0), int(wallet.balance or 0))),
         "lifetime_deposited": wallet.lifetime_deposited,
+        "demo_mode": settings.demo_mode_enabled,
+        "demo_credit_amount": DEMO_CREDIT_AMOUNT if settings.demo_mode_enabled else None,
     }
 
 
@@ -90,6 +95,42 @@ async def request_deposit(
     enforce_rate_limit("deposit", player_id)
     await record_ip(player_id, client_ip(request))
     return await run_idempotent(player_id, "deposit", idempotency_key, payload, lambda: _submit_deposit(player_id, payload))
+
+
+@router.post("/api/wallet/{player_id}/demo-credit")
+async def add_demo_credit(
+    player_id: str,
+    payload: dict = Body(...),
+    x_telegram_init_data: str | None = Header(default=None, alias="X-Telegram-Init-Data"),
+):
+    await _require_player_identity(player_id, x_telegram_init_data)
+    if not settings.demo_mode_enabled:
+        raise HTTPException(status_code=404, detail="Demo credits are not enabled")
+    amount = payload.get("amount")
+    if isinstance(amount, bool) or not isinstance(amount, int) or not 1 <= amount <= DEMO_CREDIT_MAX_AMOUNT:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Demo amount must be a whole number between 1 and {DEMO_CREDIT_MAX_AMOUNT} ETB",
+        )
+    for field, label in (
+        ("fake_phone_number", "fake phone number"),
+        ("fake_transaction_reference", "fake transaction reference"),
+    ):
+        value = payload.get(field)
+        if not isinstance(value, str) or not value.strip() or len(value.strip()) > 64:
+            raise HTTPException(status_code=400, detail=f"Enter a fake {label} (maximum 64 characters)")
+    await _reject_if_banned(player_id)
+    enforce_rate_limit("demo_credit", player_id)
+    try:
+        transaction = await get_wallet_service().grant_demo_credit(player_id, amount)
+    except InvalidAmountError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {
+        "message": "Simulated demo credits added; fake payment details are not verified",
+        "transaction_id": transaction.id,
+        "amount": transaction.amount,
+        "withdrawable": False,
+    }
 
 
 async def _submit_deposit(player_id: str, payload: dict) -> dict:

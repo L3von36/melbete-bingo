@@ -102,7 +102,7 @@
       pf_tl_sent: "Sent", pf_tl_check: "Checking", pf_tl_credit: "Credited", pf_tl_req: "Requested", pf_tl_appr: "Approved", pf_tl_paid: "Paid",
       // onboarding
       ob_skip: "Skip", ob_next: "Next", ob_start: "Start playing",
-      ob1_title: "Welcome to Melbete Bingo", ob1_text: "Choose your language. You can change it any time from the top bar.",
+      ob1_title: "Welcome to Eskibet", ob1_text: "Choose your language. You can change it any time from the top bar.",
       ob2_title: "How a round works",
       ob2_a: "Pick your cartela before the countdown ends.", ob2_b: "Watch the numbers being called live.", ob2_c: "Complete the winning line first and take the prize.",
       ob3_title: "Your money, clearly",
@@ -195,7 +195,7 @@
       pf_rv_amount: "መጠን", pf_rv_method: "ዘዴ", pf_rv_account: "ሂሳብ", pf_rv_name: "ስም", pf_rv_note: "አስተዳዳሪ ካጸደቀ በኋላ ይደርሳል።",
       pf_tl_sent: "ተልኳል", pf_tl_check: "በመረጋገጥ ላይ", pf_tl_credit: "ገቢ ተደርጓል", pf_tl_req: "ተጠይቋል", pf_tl_appr: "ጸድቋል", pf_tl_paid: "ተከፍሏል",
       ob_skip: "ዝለል", ob_next: "ቀጣይ", ob_start: "መጫወት ይጀምሩ",
-      ob1_title: "ወደ Melbete Bingo እንኳን በደህና መጡ", ob1_text: "ቋንቋዎን ይምረጡ። በማንኛውም ጊዜ ከላይኛው አሞሌ መቀየር ይችላሉ።",
+      ob1_title: "ወደ Eskibet እንኳን በደህና መጡ", ob1_text: "ቋንቋዎን ይምረጡ። በማንኛውም ጊዜ ከላይኛው አሞሌ መቀየር ይችላሉ።",
       ob2_title: "ዙሩ እንዴት ይካሄዳል",
       ob2_a: "ቆጠራው ከማለቁ በፊት ካርቴላዎን ይምረጡ።", ob2_b: "ቁጥሮች በቀጥታ ሲጠሩ ይከታተሉ።", ob2_c: "አሸናፊውን መስመር መጀመሪያ ያጠናቅቁ፤ ሽልማቱንም ይውሰዱ።",
       ob3_title: "ገንዘብዎ በግልጽ",

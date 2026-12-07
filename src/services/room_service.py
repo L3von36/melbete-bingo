@@ -144,6 +144,11 @@ class RoomService:
     # and bonus use the new per-track fields added alongside this.
     TRACKS = ("real_10",)
 
+    @classmethod
+    def available_tracks(cls) -> tuple[str, ...]:
+        """Expose a separate bonus-only room only when local demo mode is enabled."""
+        return (*cls.TRACKS, "bonus") if settings.demo_mode_enabled else cls.TRACKS
+
     def _track_settings(self, s, track: str) -> dict:
         if track == "real_50":
             return {
@@ -264,7 +269,7 @@ class RoomService:
         app was backgrounded - all of it) until a player actually clicks
         past it. That's what guarantees nobody's winner screen is ever
         silently swapped out for an empty lobby."""
-        if track not in self.TRACKS:
+        if track not in self.available_tracks():
             raise ValueError(f"Unsupported Bingo room track: {track}")
         active = await self.rooms.get_active(track) if hasattr(self.rooms, "get_active") else None
         if active:

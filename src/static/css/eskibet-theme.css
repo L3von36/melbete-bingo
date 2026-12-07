@@ -1,0 +1,654 @@
+:root {
+  color-scheme: light;
+  --eskibet-gradient: linear-gradient(45deg, #f58529 0%, #dd2a7b 52%, #8134af 100%);
+  --eskibet-button-gradient: linear-gradient(45deg, #b84d12 0%, #c13584 52%, #8134af 100%);
+  --eskibet-ink: #292333;
+  --eskibet-muted: #766d80;
+  --eskibet-canvas: #faf7fc;
+  --eskibet-surface: #fff;
+  --eskibet-line: #eee5f2;
+  --melbete-midnight: #faf7fc;
+  --melbete-surface: #fff;
+  --melbete-surface-2: #f5eff8;
+  --melbete-surface-3: #eee5f2;
+  --melbete-border: #eee5f2;
+  --melbete-ink: #292333;
+  --melbete-ink-2: #766d80;
+  --melbete-muted: #766d80;
+  --melbete-gold: #dd2a7b;
+  --melbete-gold-soft: #f58529;
+  --melbete-grad: linear-gradient(45deg, #f58529 0%, #dd2a7b 52%, #8134af 100%);
+  --bg: #faf7fc;
+  --ink: #292333;
+  --ink-muted: #766d80;
+  --border: #eee5f2;
+  --brand-deep: #f5eff8;
+  --brand-deep-light: #eee5f2;
+  --brand-deep-glow: rgb(221 42 123 / .12);
+  --brand-accent: #c13584;
+  --brand-accent-light: rgb(221 42 123 / .13);
+  --brand-highlight: #dd2a7b;
+  --brand-violet: #8134af;
+  --marked-bg: #c13584;
+  --marked-ink: #fff;
+  --free-space: #f58529;
+  --board-bg: #fff;
+  --board-bg-2: #f8f3fa;
+  --board-border: #eee5f2;
+  --board-cell: #f8f3fa;
+  --board-cell-ink: #292333;
+  --board-title: #766d80;
+  --hub-bg: #faf7fc;
+  --hub-surface: #fff;
+  --hub-ink: #292333;
+  --hub-muted: #766d80;
+  --hub-border: #eee5f2;
+  --hub-green: #c13584;
+  --hub-green-dark: #9c286c;
+  --hub-green-soft: #f9e8f2;
+  --cx-gold: #c13584;
+  --cx-gold-2: #f58529;
+  --cx-ink-on-gold: #fff;
+  --cx-line: rgb(193 53 132 / .18);
+  --green-950: #30243a;
+  --green-900: #392943;
+  --green-800: #4a3555;
+  --green-700: #654876;
+  --green-100: #f7eaf3;
+  --blue-600: #c13584;
+  --blue-100: #f9e8f2;
+  --gold-600: #d65b69;
+  --gold-100: #fff0e4;
+  --ink-950: #292333;
+  --ink-800: #40384a;
+  --ink-600: #766d80;
+  --ink-500: #8c8294;
+  --line: #eee5f2;
+  --line-strong: #dfd1e6;
+  --canvas: #faf7fc;
+  --surface: #fff;
+  --surface-alt: #f8f3fa;
+  --cx-violet: 221 42 123;
+  --cx-teal: 129 52 175;
+  --cx-glass: linear-gradient(150deg, rgb(255 255 255 / .92), rgb(250 246 252 / .82));
+  --shadow-sm: 0 2px 8px rgb(74 43 84 / .07);
+  --shadow-md: 0 12px 30px rgb(74 43 84 / .12);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Noto Sans Ethiopic", sans-serif;
+}
+
+html,
+body {
+  background:
+    radial-gradient(700px 420px at 0% 0%, rgb(221 42 123 / .08), transparent 68%),
+    radial-gradient(680px 420px at 100% 0%, rgb(129 52 175 / .08), transparent 68%),
+    var(--eskibet-canvas) !important;
+  color: var(--eskibet-ink);
+}
+
+.eskibet-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  color: var(--eskibet-ink);
+  font-size: 1.12rem;
+  font-weight: 850;
+  letter-spacing: -.045em;
+}
+
+.eskibet-brand-mark {
+  display: inline-grid;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: .75rem;
+  background: var(--eskibet-gradient);
+  box-shadow: 0 5px 14px rgb(193 53 132 / .23);
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.eskibet-wordmark {
+  background: var(--eskibet-gradient);
+  background-clip: text;
+  color: transparent;
+}
+
+.melbete-splash-logo.eskibet-splash-lockup {
+  width: auto;
+  height: auto;
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+}
+
+.eskibet-splash-lockup .eskibet-brand-mark {
+  width: 4.5rem;
+  border-radius: 1.4rem;
+  font-size: 2.35rem;
+}
+
+.eskibet-splash-lockup .eskibet-wordmark {
+  font-size: clamp(2rem, 11vw, 3.4rem);
+  font-weight: 900;
+  letter-spacing: -.06em;
+}
+
+#top-bar,
+.hub-tabbar,
+.room-footer,
+.command-topbar {
+  background: rgb(255 255 255 / .9);
+  border-color: var(--eskibet-line);
+  box-shadow: 0 8px 26px rgb(74 43 84 / .08);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.topbar-brand .logo-shine {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none;
+}
+
+.topbar-brand .melbete-sheen {
+  display: none;
+}
+
+.game-header-brand .bingo-brand-mark {
+  background: var(--eskibet-gradient);
+  box-shadow: 0 4px 12px rgb(193 53 132 / .2);
+}
+
+.game-header-brand .brand-text,
+.track-header-brand,
+.track-header-context {
+  color: var(--eskibet-ink);
+}
+
+.track-header-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.eskibet-login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  margin-bottom: 1.15rem;
+  font-size: 1.65rem;
+  font-weight: 900;
+  letter-spacing: -.05em;
+}
+
+.track-header-logo {
+  display: none;
+}
+
+.primary-btn,
+.header-deposit-btn,
+.support-fab,
+.quick-picker button.primary,
+.game-card-action,
+.agent-primary-action {
+  border-color: transparent;
+  background: var(--eskibet-button-gradient);
+  box-shadow: 0 7px 18px rgb(193 53 132 / .2);
+  color: #fff;
+}
+
+.primary-btn:hover:not(:disabled),
+.header-deposit-btn:hover,
+.support-fab:hover {
+  filter: saturate(1.05) brightness(1.03);
+  box-shadow: 0 9px 24px rgb(193 53 132 / .27);
+}
+
+.game-card,
+.quick-picker,
+.modal-content,
+.modal-card,
+.profile-drawer,
+.wallet-breakdown,
+.deposit-timeline,
+.track-card,
+.work-panel,
+.product-health,
+.settings-section,
+.stat-card,
+.record-card,
+.section-card,
+.panel-card,
+.agent-card,
+.card {
+  background-color: var(--eskibet-surface);
+  border-color: var(--eskibet-line);
+  box-shadow: var(--shadow-sm);
+  color: var(--eskibet-ink);
+}
+
+.game-card:hover,
+.track-card:hover,
+.stat-card:hover,
+.record-card:hover {
+  border-color: rgb(193 53 132 / .34);
+  box-shadow: var(--shadow-md);
+}
+
+.modal-content,
+.modal-card,
+.cartela-sheet-panel {
+  background: #fff !important;
+  color: var(--eskibet-ink);
+}
+
+.modal-content h3,
+.payment-step-label,
+.field-label {
+  color: var(--eskibet-ink);
+}
+
+.modal-close {
+  border-color: var(--eskibet-line);
+  background: #f8f3fa;
+  color: var(--eskibet-muted);
+}
+
+.modal-close:hover {
+  background: #f9e8f2;
+  color: #9c286c;
+}
+
+.wallet-summary {
+  border-color: rgb(193 53 132 / .2);
+  background:
+    radial-gradient(220px 120px at 100% 0%, rgb(245 133 41 / .12), transparent 70%),
+    radial-gradient(200px 120px at 0% 100%, rgb(129 52 175 / .1), transparent 70%),
+    #fff;
+  box-shadow: var(--shadow-md);
+}
+
+.wallet-action {
+  border-color: var(--eskibet-line);
+  background: #fff;
+  color: var(--eskibet-ink);
+}
+
+.wallet-action-primary {
+  border-color: transparent;
+  background: var(--eskibet-button-gradient);
+  color: #fff;
+}
+
+.history-row {
+  border-color: var(--eskibet-line);
+  border-left-color: rgb(193 53 132 / .45);
+  background: #fff;
+  color: var(--eskibet-ink);
+}
+
+.history-row .positive {
+  color: #21804b;
+  text-shadow: none;
+}
+
+.history-row .negative {
+  color: #b42318;
+}
+
+.game-card-action {
+  border-radius: 999px;
+}
+
+.header-profile-btn {
+  border-color: var(--eskibet-line);
+  background: #fff;
+  color: var(--eskibet-ink);
+  box-shadow: none;
+}
+
+input,
+textarea,
+select,
+.admin-search {
+  border-color: var(--eskibet-line);
+  background-color: #fff;
+  color: var(--eskibet-ink);
+  caret-color: #c13584;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+textarea,
+select {
+  background: #fff;
+  color: var(--eskibet-ink);
+  border-color: var(--eskibet-line);
+  box-shadow: none;
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+.admin-search:focus {
+  border-color: #c13584;
+  box-shadow: 0 0 0 3px rgb(193 53 132 / .13);
+}
+
+.muted,
+.field-help,
+.topbar-context,
+.track-card p {
+  color: var(--eskibet-muted);
+}
+
+body.eskibet-admin {
+  --canvas: #faf7fc;
+  --surface: #fff;
+  --surface-alt: #f8f3fa;
+  --line: #eee5f2;
+  --line-strong: #dfd1e6;
+  --ink-950: #292333;
+  --ink-800: #40384a;
+  --ink-600: #766d80;
+  --ink-500: #8c8294;
+  --blue-600: #c13584;
+  --blue-100: #f9e8f2;
+  --gold-100: #fff0e4;
+  --green-100: #f2eaf8;
+  --shadow-sm: 0 2px 8px rgb(74 43 84 / .07);
+  --shadow-md: 0 12px 30px rgb(74 43 84 / .12);
+  color-scheme: light;
+}
+
+body.eskibet-admin {
+  background: var(--eskibet-canvas) !important;
+  color: var(--eskibet-ink);
+}
+
+.eskibet-admin .panel {
+  background:
+    radial-gradient(560px 340px at 0% 0%, rgb(221 42 123 / .12), transparent 68%),
+    radial-gradient(560px 340px at 100% 100%, rgb(129 52 175 / .12), transparent 68%),
+    var(--eskibet-canvas);
+  color: var(--eskibet-ink);
+}
+
+.eskibet-admin .panel-card {
+  border-color: var(--eskibet-line);
+  background: #fff;
+  box-shadow: var(--shadow-md);
+  color: var(--eskibet-ink);
+}
+
+.eskibet-admin .panel-card p,
+.eskibet-admin .panel-card label {
+  color: var(--eskibet-muted);
+}
+
+.eskibet-admin .panel-card input {
+  border-color: var(--eskibet-line);
+  background: #faf7fc;
+  color: var(--eskibet-ink);
+}
+
+.eskibet-admin .panel-card input:focus {
+  border-color: #c13584;
+  box-shadow: 0 0 0 3px rgb(193 53 132 / .13);
+}
+
+.eskibet-admin .command-sidebar {
+  background: linear-gradient(180deg, #fff, #fbf7fc);
+  border-color: var(--eskibet-line);
+  box-shadow: 8px 0 24px rgb(74 43 84 / .05);
+  color: var(--eskibet-ink);
+}
+
+.eskibet-admin .nav-heading {
+  color: #8c8294;
+}
+
+.eskibet-admin .admin-nav-item {
+  color: #62596c;
+}
+
+.eskibet-admin .admin-nav-item i {
+  color: #8c8294;
+}
+
+.eskibet-admin .admin-nav-item:hover {
+  background: #f5eff8;
+  color: #292333;
+}
+
+.eskibet-admin .admin-nav-item.active i {
+  color: #c13584;
+}
+
+.eskibet-admin .command-brand div span,
+.eskibet-admin .command-account div span {
+  color: #8c8294;
+}
+
+.eskibet-admin .command-account {
+  border-color: var(--eskibet-line);
+}
+
+.eskibet-admin .admin-avatar {
+  background: var(--eskibet-gradient);
+  color: #fff;
+}
+
+.eskibet-admin .command-account button {
+  color: #766d80;
+}
+
+.eskibet-admin .command-account button:hover {
+  background: #f5eff8;
+  color: #292333;
+}
+
+.eskibet-admin .command-topbar {
+  background: rgb(255 255 255 / .92);
+  border-color: var(--eskibet-line);
+}
+
+.eskibet-admin .command-brand strong,
+.eskibet-admin .mobile-brand,
+.eskibet-admin .product-health-row strong,
+.eskibet-admin .product-switcher strong,
+.eskibet-admin .settings-nav strong {
+  color: var(--eskibet-ink);
+}
+
+.eskibet-admin .brand-tile,
+.eskibet-admin .mobile-brand,
+.eskibet-admin .product-monogram {
+  background: var(--eskibet-gradient);
+  color: #fff;
+}
+
+.eskibet-admin .admin-nav-item.active,
+.eskibet-admin .bottom-nav-item.active {
+  color: #c13584;
+  background: linear-gradient(90deg, rgb(221 42 123 / .11), rgb(129 52 175 / .04));
+  box-shadow: inset 3px 0 0 #c13584;
+}
+
+.eskibet-admin .primary-btn,
+.eskibet-admin .btn-approve:not(.btn-ghost),
+.eskibet-admin .cc-seg button.active {
+  border-color: transparent;
+  background: var(--eskibet-button-gradient);
+  box-shadow: 0 6px 16px rgb(193 53 132 / .2);
+  color: #fff;
+}
+
+.eskibet-admin .secondary-btn,
+.eskibet-admin .btn-ghost,
+.eskibet-admin .icon-btn,
+.eskibet-admin .filter-tabs button.active,
+.eskibet-admin .segmented button.active {
+  border-color: var(--eskibet-line);
+  background: #fff;
+  color: var(--eskibet-ink);
+}
+
+.eskibet-admin .work-panel,
+.eskibet-admin .product-health,
+.eskibet-admin .settings-section,
+.eskibet-admin .stat-card,
+.eskibet-admin .section-card,
+.eskibet-admin .record-card,
+.eskibet-admin .super-admin-card,
+.eskibet-admin .user-modal-card,
+.eskibet-admin .more-sheet,
+.eskibet-admin .live-game-banner.idle {
+  border-color: var(--eskibet-line);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  color: var(--eskibet-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.eskibet-admin .live-game-banner {
+  border-color: rgb(193 53 132 / .22);
+  background: linear-gradient(120deg, rgb(221 42 123 / .12), rgb(129 52 175 / .1)), #fff;
+  color: var(--eskibet-ink);
+}
+
+.eskibet-admin .overview-action {
+  background: var(--eskibet-gradient);
+  color: #fff;
+}
+
+.eskibet-admin .overview-action .stat-label,
+.eskibet-admin .overview-action .stat-value,
+.eskibet-admin .overview-action > span {
+  color: #fff;
+}
+
+.eskibet-admin .cc-bar {
+  border-color: var(--eskibet-line);
+  background: linear-gradient(150deg, #fff, #f8f3fa);
+  box-shadow: var(--shadow-sm);
+}
+
+.eskibet-admin .cc-seg button {
+  border-color: var(--eskibet-line);
+  background: #fff;
+  color: var(--eskibet-ink);
+}
+
+.eskibet-admin .cc-seg button.active {
+  background: var(--eskibet-button-gradient);
+  color: #fff;
+}
+
+.eskibet-admin .cc-note-warn {
+  border-color: rgb(245 133 41 / .24);
+  background: #fff4ea;
+  color: #874b24;
+}
+
+.eskibet-admin .cc-chip {
+  background: #f5eff8;
+  color: #554761;
+}
+
+.eskibet-admin .cc-warn {
+  color: #b65b24;
+}
+
+.eskibet-admin th,
+.eskibet-admin .page-heading h2,
+.eskibet-admin .panel-heading h3,
+.eskibet-admin .settings-heading h3 {
+  color: #8134af;
+}
+
+#game-view {
+  --gv-bg-1: #faf7fc;
+  --gv-bg-2: #fff;
+  --gv-glass: rgb(255 255 255 / .9);
+  --gv-glass-line: rgb(129 52 175 / .15);
+  --gv-ink: #292333;
+  --gv-muted: #766d80;
+  --gv-pink: #c13584;
+  --gv-amber: #f58529;
+  --gv-lime: #8134af;
+  --gv-lime-2: #c13584;
+}
+
+#game-view .gv-board,
+#game-view .gv-recent,
+#game-view .gv-ball-wrap,
+#game-view .gv-panel,
+#game-view .bingo-card-block,
+#game-view .gv-stat {
+  border-color: var(--eskibet-line);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+#game-view .gv-cell.called,
+#game-view .card-cell.marked,
+#game-view .gv-cell.latest,
+#game-view .card-cell.free,
+#game-view .bingo-claim-btn,
+#game-view .gv-banner {
+  background: var(--eskibet-gradient);
+  box-shadow: 0 5px 14px rgb(193 53 132 / .2);
+  color: #fff;
+}
+
+#game-view .gv-ball {
+  box-shadow: 0 0 0 8px #c13584, 0 0 0 12px #f58529, 0 8px 26px rgb(193 53 132 / .22);
+}
+
+.eskibet-agent {
+  --bg: #faf7fc !important;
+  --card: #fff !important;
+  --text: #292333 !important;
+  --muted: #766d80 !important;
+  --accent: #c13584 !important;
+  --line: #eee5f2 !important;
+  --danger: #b42318 !important;
+  color-scheme: light !important;
+}
+
+.eskibet-agent button:not(.secondary),
+.eskibet-agent .badge,
+.eskibet-agent .bar > i {
+  background: var(--eskibet-button-gradient) !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px rgb(193 53 132 / .18) !important;
+  color: #fff !important;
+}
+
+.eskibet-agent .pill {
+  color: var(--eskibet-muted) !important;
+  border-color: var(--eskibet-line) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+}

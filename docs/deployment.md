@@ -1,6 +1,6 @@
 # Deployment
 
-One guide for installing and running Melbete Bingo. It replaces the old `DEPLOY_AZURE.md`, `FRESH_DEPLOYMENT.md`, `DEPLOYMENT.md` and `AZURE_STORAGE_SETUP.md`.
+One guide for installing and running Eskibet. It replaces the old `DEPLOY_AZURE.md`, `FRESH_DEPLOYMENT.md`, `DEPLOYMENT.md` and `AZURE_STORAGE_SETUP.md`.
 
 The app is one Docker image that runs as two processes: the **API** (FastAPI, WebSocket, the Mini App frontend and the draw loops) and the **bot** (Telegram long polling). Both talk to one Postgres database. Plain serverless hosts (e.g. Vercel functions) do not fit, because the game loops and the bot are long-running.
 
@@ -39,6 +39,7 @@ Create a bot with [@BotFather](https://t.me/BotFather) (`/newbot`) to get `TELEG
 | `BOT_CONFIG_SECRET_KEY` | Separate random value; must not equal `SECRET_KEY`. |
 | `AZURE_STORAGE_CONNECTION_STRING` | Where deposit screenshots are stored (container `screenshots`). Provisioned automatically on Azure, see below. |
 | `APP_ENV=production`, `DEBUG=False` | Always in production. |
+| `DEMO_MODE=False` | Keep disabled in production. When enabled outside production, players can add up to 100,000 ETB per simulated top-up using fake payment details; credits go only to the non-withdrawable bonus balance and the isolated Demo room. |
 
 Payment methods are configured in the admin panel; no payment account details are seeded.
 
@@ -100,10 +101,10 @@ Any host that runs a Docker image works. The same image is the API (`python main
 
 ## 5. First start and smoke test
 
-On startup the app checks the database, creates the broadcast-progress row if missing, and bootstraps the super admin from `SUPER_ADMIN_TELEGRAM_ID`. `/health` is liveness only; `/ready` (database reachable) gates traffic.
+On startup the app checks the database, creates the broadcast-progress row if missing, and bootstraps the super admin from `SUPER_ADMIN_TELEGRAM_ID`. `/health` is a no-cache liveness/version check; an open Bingo Mini App reloads itself when a newer version is deployed. `/ready` (database reachable) gates traffic.
 
 1. `curl https://<domain>/health` returns `{"status": "healthy", ...}`.
-2. Send `/start` to the bot and open the Mini App from Telegram.
+2. Send `/start` to the bot and open the Mini App from Telegram. In Telegram, `/ready` checks whether the bot can reach the database; the HTTP `/ready` endpoint belongs to the API service.
 3. Confirm a new player gets a wallet.
 4. Log in to `/admin` (Telegram ID plus TOTP) and add payment methods.
 5. Play a round with test balances before accepting real deposits. Verify deposit approval, withdrawal handling, winner verification and the ledger entries.

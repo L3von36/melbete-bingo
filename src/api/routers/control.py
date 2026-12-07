@@ -366,7 +366,7 @@ async def live_dashboard(admin_id: str = Depends(require_admin_dep)):
         pending[short] = {"count": p["count"], "amount": p["amount"], "oldest_minutes": live_logic.age_minutes(p["oldest"], now)}
 
     playing, rooms = 0, []
-    for track in RoomService.TRACKS:
+    for track in RoomService.available_tracks():
         room = await get_room_service().rooms.get_active(track)
         if room:
             playing += len(room.taken_cartelas)

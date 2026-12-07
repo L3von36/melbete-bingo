@@ -33,6 +33,9 @@ from src.repositories.wallet_repository import WalletRepository, WithdrawalRejec
 
 logger = logging.getLogger(__name__)
 
+DEMO_CREDIT_AMOUNT = 1000
+DEMO_CREDIT_MAX_AMOUNT = 100000
+
 
 class InsufficientBalanceError(Exception):
     pass
@@ -198,6 +201,22 @@ class WalletService:
             Transaction(
                 player_id=player_id, type=tx_type, amount=amount, balance_after=wallet.bonus_balance,
                 status="completed", note=f"{note} (bonus balance - not withdrawable)",
+            )
+        )
+
+    async def grant_demo_credit(self, player_id: str, amount: int = DEMO_CREDIT_AMOUNT) -> Transaction:
+        """Add simulated, play-only funds to the bonus pool, never cash or winnings."""
+        if isinstance(amount, bool) or not isinstance(amount, int) or not 1 <= amount <= DEMO_CREDIT_MAX_AMOUNT:
+            raise InvalidAmountError(f"Demo credit must be between 1 and {DEMO_CREDIT_MAX_AMOUNT} ETB")
+        wallet = await self.wallet_repo.apply_delta(player_id, bonus=amount)
+        return await self.transaction_repo.create(
+            Transaction(
+                player_id=player_id,
+                type="demo_credit",
+                amount=amount,
+                balance_after=wallet.bonus_balance,
+                status="completed",
+                note="Simulated demo top-up (bonus balance - not withdrawable)",
             )
         )
 

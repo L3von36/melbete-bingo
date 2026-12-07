@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Bingo - Melbete Games</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Bingo - Eskibet</title>
 <link rel="stylesheet" href="/static/css/style.css?v={{ APP_VERSION }}">
 <link rel="stylesheet" href="/static/css/melbete-fonts.css?v={{ APP_VERSION }}">
 <link rel="stylesheet" href="/static/css/melbete-theme.css?v={{ APP_VERSION }}">
@@ -13,8 +12,8 @@
 <link rel="stylesheet" href="/static/css/melbete-cosmic.css?v={{ APP_VERSION }}">
 <link rel="stylesheet" href="/static/css/melbete-flow.css?v={{ APP_VERSION }}">
 <link rel="stylesheet" href="/static/css/melbete-flow-premium.css?v={{ APP_VERSION }}">
-  <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32.png">
-  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/static/css/eskibet-theme.css?v={{ APP_VERSION }}">
+  <link rel="icon" type="image/svg+xml" href="/static/img/eskibet-mark.svg">
 </head>
 <body>
 <div id="app-shell">
@@ -29,11 +28,11 @@
     </button>
     <div class="topbar-brand">
       <span class="game-header-brand">
-        <span class="bingo-brand-mark" aria-hidden="true">B</span>
-        <span class="brand-text">Bingo</span>
+        <span class="eskibet-brand-mark" aria-hidden="true">E</span>
+        <span class="brand-text">Eskibet</span>
       </span>
       <span class="track-header-brand">
-        <picture><source srcset="/static/img/melbete-bingo-logo.webp" type="image/webp"><img src="/static/img/melbete-bingo-logo.png" alt="Melbete Games" class="track-header-logo"></picture>
+        <span class="eskibet-brand-lockup"><span class="eskibet-brand-mark" aria-hidden="true">E</span><span class="eskibet-wordmark">Eskibet</span></span>
         <span class="track-header-context">የቢንጎ ክፍሎች</span>
       </span>
     </div>
@@ -42,7 +41,7 @@
       <span><strong id="current-room-name">Bingo</strong><small id="current-room-subtitle">Game room</small></span>
     </div>
     <div class="topbar-balances">
-      <div id="balance-display" class="balance-pill" title="Balance, shared across every Melbete Games game">
+      <div id="balance-display" class="balance-pill" title="Balance, shared across every Eskibet game">
         <span class="balance-label"><span class="default-balance-label">Balance</span><span class="track-balance-label">ቀሪ ሂሳብ</span></span>
         <span><strong id="balance-real">0</strong> <span class="default-currency">ETB</span><span class="track-currency">ብር</span></span>
       </div>
@@ -63,10 +62,10 @@
 
     <div id="loading-view" class="view active">
       <div class="melbete-splash" aria-hidden="true">
-        <span class="melbete-splash-logo"><img src="/static/img/melbete-bingo-logo.png" alt=""><i class="melbete-sheen"></i></span>
+        <span class="melbete-splash-logo eskibet-splash-lockup"><span class="eskibet-brand-mark">E</span><span class="eskibet-wordmark">Eskibet</span></span>
         <span class="melbete-splash-bar"><i></i></span>
       </div>
-      <p>Loading Melbete Games...</p>
+      <p>Loading Eskibet...</p>
     </div>
 
     <!-- The FIRST screen a player sees: pick which of the 3 rooms to
@@ -258,6 +257,7 @@
   </button>
 
 
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="/static/js/melbete-net.js?v={{ APP_VERSION }}"></script>
 <script src="/static/js/melbete-core.js?v={{ APP_VERSION }}"></script>
 <script src="/static/js/app.js?v={{ APP_VERSION }}"></script>
